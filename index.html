@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GLOBAL HAZARD DETECTOR // NG-CIVIL DEFENSE</title>
+    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+    <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <style>
+        :root {
+            --warning-yellow: #ffcc00;
+            --safe-green: #90ee90;
+            --panel-white: rgba(255, 255, 255, 0.9);
+        }
+
+        body { margin: 0; padding: 0; background: #000; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; z-index: 1; }
+
+        /* Tactical HUD */
+        .hud-overlay {
+            position: absolute; z-index: 10; width: 100%; height: 100%;
+            pointer-events: none; border: 20px solid rgba(255, 204, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        .scanner-bar {
+            position: absolute; width: 100%; height: 2px;
+            background: var(--warning-yellow); box-shadow: 0 0 20px var(--warning-yellow);
+            top: 0; animation: scan 10s infinite linear;
+        }
+
+        @keyframes scan { from { top: 0; } to { top: 100%; } }
+
+        .ui-panel {
+            position: absolute; background: var(--panel-white);
+            padding: 20px; border-radius: 12px; pointer-events: auto;
+            border-left: 10px solid var(--warning-yellow);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #status-panel { top: 30px; left: 30px; width: 320px; }
+        #location-panel { bottom: 30px; right: 30px; width: 280px; text-align: right; border-left: none; border-right: 10px solid var(--safe-green); }
+
+        .alert-box {
+            background: #fff9e6; border: 1px solid var(--warning-yellow);
+            padding: 10px; margin-top: 15px; border-radius: 5px;
+            font-size: 0.8rem; color: #444;
+        }
+
+        .pulse {
+            display: inline-block; width: 10px; height: 10px;
+            background: var(--safe-green); border-radius: 50%;
+            margin-right: 10px; animation: pulse-glow 1.5s infinite;
+        }
+
+        @keyframes pulse-glow { 
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud-overlay">
+        <div class="scanner-bar"></div>
+        
+        <div id="status-panel" class="ui-panel">
+            <h2 style="margin:0; color:#002244;">HAZARD DETECTOR</h2>
+            <p style="font-size: 0.7rem; margin: 5px 0 15px 0;">NG GLOBAL SECURITY // LIVE FEED</p>
+            
+            <div style="font-weight: bold;"><span class="pulse"></span>SYSTEM STATUS: <span style="color:#2e7d32">ACTIVE</span></div>
+            
+            <div class="alert-box">
+                <b>CURRENT THREAT LEVEL:</b> <span id="threat">LOW</span><br>
+                <b>ZONES SCANNED:</b> <span id="zones">4,192</span><br>
+                <b>MOM'S QUALITY RATING:</b> <span style="color:#2e7d32">CERTIFIED</span>
+            </div>
+        </div>
+
+        <div id="location-panel" class="ui-panel">
+            <div id="coordinates" style="font-family: monospace; font-size: 1.1rem; font-weight: bold;">0.000, 0.000</div>
+            <div style="font-size: 0.7rem; color: #666;">GEOGRAPHIC COORDINATES</div>
+            <div id="locality" style="font-size: 0.8rem; margin-top: 5px; font-weight: bold; color: #002244;">SEARCHING...</div>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <script>
+        // Initialize Map with a Light/Gray Industrial Theme (Not Blue)
+        const map = new maplibregl.Map({
+            container: 'map',
+            style: 'https://demotiles.maplibre.org/style.json', // Basic style
+            center: [0, 0],
+            zoom: 2
+        });
+
+        // Add a "Danger Zone" Circle (Simulated)
+        map.on('load', () => {
+            // Find User Location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    map.flyTo({ center: [longitude, latitude], zoom: 9 });
+                    document.getElementById('coordinates').innerText = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+                    document.getElementById('locality').innerText = "LOCAL NODE DETECTED";
+                });
+            }
+        });
+
+        // Update random zones scanned to look "live"
+        setInterval(() => {
+            let count = parseInt(document.getElementById('zones').innerText.replace(',', ''));
+            document.getElementById('zones').innerText = (count + Math.floor(Math.random()*5)).toLocaleString();
+        }, 2000);
+    </script>
+</body>
+</html>
